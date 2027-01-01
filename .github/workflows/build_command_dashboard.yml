@@ -1,0 +1,40 @@
+name: Build Interactive Campaign Command Dashboard
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '30 14 * * 1-6' # Daily 5:30 PM EAT (14:30 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install pandas folium matplotlib
+
+      - name: Generate interactive index.html and summary chart
+        run: |
+          mkdir -p outputs
+          python src/generate_command_dashboard.py
+
+      - name: Commit and push updated dashboard
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add index.html outputs/campaign_dashboard_summary.png
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update interactive command dashboard and audit charts"
+          git push
