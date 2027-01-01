@@ -1,5 +1,5 @@
 import os
-import json
+from string import Template
 import pandas as pd
 import matplotlib.pyplot as plt
 import folium
@@ -91,7 +91,7 @@ for s in submissions:
 
 df = pd.DataFrame(rows).sort_values(by="score", ascending=False)
 
-# 3. Generate High-Resolution Statistical Audit Chart (outputs/campaign_dashboard_summary.png)
+# 3. Generate High-Resolution Statistical Audit Chart
 plt.style.use("seaborn-v0_8-whitegrid")
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5), dpi=180)
 fig.patch.set_facecolor("#f8fafc")
@@ -99,8 +99,8 @@ fig.patch.set_facecolor("#f8fafc")
 colors_bar = ["#15803d" if p == 7000 else "#22c55e" if p == 5000 else "#2563eb" if p == 3000 else "#dc2626" for p in df["payout"]]
 ax1.barh(df["name"][::-1], df["score"][::-1], color=colors_bar[::-1], height=0.55)
 ax1.set_xlim(0, 115)
-ax1.set_title("Mobiliser Weighted Score & Payout Tiers (KES 3k–7k)", fontsize=11, fontweight="bold", color="#0f172a")
-ax1.set_xlabel("Weighted Performance Score (0–100 pts)")
+ax1.set_title("Mobiliser Weighted Score & Payout Tiers (KES 3k-7k)", fontsize=11, fontweight="bold", color="#0f172a")
+ax1.set_xlabel("Weighted Performance Score (0-100 pts)")
 for idx, (_, r) in enumerate(df[::-1].iterrows()):
     ax1.text(r["score"] + 1.5, idx, f"{r['score']} pts (KES {r['payout']:,})", va="center", fontsize=8.5, fontweight="bold")
 
@@ -117,7 +117,7 @@ plt.tight_layout()
 plt.savefig("outputs/campaign_dashboard_summary.png")
 plt.close()
 
-# 4. Build Interactive Folium Map (Nyalenda Catchments + Geocrumb Tracks)
+# 4. Build Interactive Folium Map
 m = folium.Map(location=[-0.1245, 34.7600], zoom_start=13, tiles="CartoDB positron")
 Fullscreen().add_to(m)
 
@@ -164,7 +164,7 @@ for _, r in df.iterrows():
             f"<b>{r['name']} ({r['id']})</b><br>Station: {r['ps']} ({r['estate']})<br>"
             f"Walked: {r['km']} km | Efficiency: {r['eff']}/km<br>"
             f"Reported: {r['reported']} | AI Count: {r['ai']}<br>"
-            f"<b>Score: {r['score']} pts → KES {r['payout']:,}</b>",
+            f"<b>Score: {r['score']} pts - KES {r['payout']:,}</b>",
             max_width=260
         )
     ).add_to(fg_tracks)
@@ -179,35 +179,36 @@ total_km = round(df["km"].sum(), 2)
 total_kes = int(df["payout"].sum())
 cost_per = round(total_kes / max(total_rec, 1), 2)
 
-table_rows = ""
+table_rows_list = []
 for _, r in df.iterrows():
-    table_rows += f"""
-    <tr>
-        <td><b>{r['id']}</b> — {r['name']}</td>
-        <td>{r['ps']}<br><small style="color:#64748b">{r['estate']}</small></td>
-        <td>{r['km']} km</td>
-        <td>{r['reported']} / {r['ai']}</td>
-        <td><span class="badge {r['badge_cls']}">{r['status']}</span></td>
-        <td><b>{r['score']} pts</b></td>
-        <td><b>KES {r['payout']:,}</b></td>
-        <td style="font-size:12px;color:#334155">{r['note']}</td>
-    </tr>
-    """
+    row_str = (
+        f"<tr><td><b>{r['id']}</b> - {r['name']}</td>"
+        f"<td>{r['ps']}<br><small style='color:#64748b'>{r['estate']}</small></td>"
+        f"<td>{r['km']} km</td>"
+        f"<td>{r['reported']} / {r['ai']}</td>"
+        f"<td><span class='badge {r['badge_cls']}'>{r['status']}</span></td>"
+        f"<td><b>{r['score']} pts</b></td>"
+        f"<td><b>KES {r['payout']:,}</b></td>"
+        f"<td style='font-size:12px;color:#334155'>{r['note']}</td></tr>"
+    )
+    table_rows_list.append(row_str)
 
-html_page = f"""<!DOCTYPE html>
+table_rows = "\n".join(table_rows_list)
+
+html_template = Template("""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ArcGIS Field Mobilisation & Automated Command Dashboard</title>
 <style>
-  body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }}
-  header {{ background: #0f172a; color: #fff; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }}
-  header h1 {{ margin: 0; font-size: 20px; }}
-  header span {{ font-size: 13px; color: #94a3b8; }}
-  .container {{ max-width: 1280px; margin: 20px auto; padding: 0 18px; }}
-  .kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }}
-  .card {{ background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }}
-  .kpi-title {{ font-size: 12px; text-transform: uppercase; color: #64748b; font-weight: 600; }}
-  .kpi-val {{ font-size: 28px; font-weight: 800; margin: 6px 0; color: #0f172a; }}
-  .kpi-sub {{ font-size: 12px; color: #16a34a; font-weight: 600; }}
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
+  .topbar { background: #0f172a; color: #fff; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .topbar h1 { margin: 0; font-size: 20px; }
+  .topbar span { font-size: 13px; color: #94a3b8; }
+  .container { max-width: 1280px; margin: 20px auto; padding: 0 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .kpi-title { font-size: 12px; text-transform: uppercase; color: #64748b; font-weight: 600; }
+  .kpi-val { font-size: 28px; font-weight: 800; margin: 6px 0; color: #0f172a; }
+  .kpi-sub { font-size: 12px; color: #16a34a; font-weight: 600; }
