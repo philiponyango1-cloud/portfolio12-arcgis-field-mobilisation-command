@@ -5,6 +5,7 @@ import folium
 from folium.plugins import Fullscreen
 
 os.makedirs("outputs", exist_ok=True)
+LT = chr(60)
 
 submissions = [
     {
@@ -136,8 +137,8 @@ for st_info in stations:
         fill=True,
         fill_opacity=0.32,
         popup=folium.Popup(
-            f"<b>{st_info['ps']}</b><br>Ward: {st_info['ward']}<br>Estates: {st_info['estates']}<br>"
-            f"Verified Reached: {reached} / {st_info['target']}<br><b>Status: {label}</b>",
+            f"{LT}b>{st_info['ps']}{LT}/b>{LT}br>Ward: {st_info['ward']}{LT}br>Estates: {st_info['estates']}{LT}br>"
+            f"Verified Reached: {reached} / {st_info['target']}{LT}br>{LT}b>Status: {label}{LT}/b>",
             max_width=260
         )
     ).add_to(fg_catchments)
@@ -156,10 +157,10 @@ for _, r in df.iterrows():
         location=[r["lat"], r["lon"]],
         icon=folium.Icon(color="green" if r["payout"] >= 5000 else "orange" if r["payout"] == 3000 else "red", icon="user", prefix="fa"),
         popup=folium.Popup(
-            f"<b>{r['name']} ({r['id']})</b><br>Station: {r['ps']} ({r['estate']})<br>"
-            f"Walked: {r['km']} km | Efficiency: {r['eff']}/km<br>"
-            f"Reported: {r['reported']} | AI Count: {r['ai']}<br>"
-            f"<b>Score: {r['score']} pts - KES {r['payout']:,}</b>",
+            f"{LT}b>{r['name']} ({r['id']}){LT}/b>{LT}br>Station: {r['ps']} ({r['estate']}){LT}br>"
+            f"Walked: {r['km']} km | Efficiency: {r['eff']}/km{LT}br>"
+            f"Reported: {r['reported']} | AI Count: {r['ai']}{LT}br>"
+            f"{LT}b>Score: {r['score']} pts - KES {r['payout']:,}{LT}/b>",
             max_width=260
         )
     ).add_to(fg_tracks)
@@ -175,37 +176,33 @@ cost_per = round(total_kes / max(total_rec, 1), 2)
 rows_html = []
 for _, r in df.iterrows():
     rows_html.append(
-        "<tr style='border-bottom:1px solid #e2e8f0;'>"
-        f"<td style='padding:10px;'><b>{r['id']}</b> - {r['name']}</td>"
-        f"<td style='padding:10px;'>{r['ps']}<br><small style='color:#64748b;'>{r['estate']}</small></td>"
-        f"<td style='padding:10px;'>{r['km']} km</td>"
-        f"<td style='padding:10px;'>{r['reported']} / {r['ai']}</td>"
-        f"<td style='padding:10px;'><span style='background:{r['badge_bg']};color:#fff;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:700;'>{r['status']}</span></td>"
-        f"<td style='padding:10px;'><b>{r['score']} pts</b></td>"
-        f"<td style='padding:10px;'><b>KES {r['payout']:,}</b></td>"
-        f"<td style='padding:10px;font-size:12px;color:#334155;'>{r['note']}</td>"
-        "</tr>"
+        f"{LT}tr style='border-bottom:1px solid #e2e8f0;'>"
+        f"{LT}td style='padding:10px;'>{LT}b>{r['id']}{LT}/b> - {r['name']}{LT}/td>"
+        f"{LT}td style='padding:10px;'>{r['ps']}{LT}br>{LT}small style='color:#64748b;'>{r['estate']}{LT}/small>{LT}/td>"
+        f"{LT}td style='padding:10px;'>{r['km']} km{LT}/td>"
+        f"{LT}td style='padding:10px;'>{r['reported']} / {r['ai']}{LT}/td>"
+        f"{LT}td style='padding:10px;'>{LT}span style='background:{r['badge_bg']};color:#fff;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:700;'>{r['status']}{LT}/span>{LT}/td>"
+        f"{LT}td style='padding:10px;'>{LT}b>{r['score']} pts{LT}/b>{LT}/td>"
+        f"{LT}td style='padding:10px;'>{LT}b>KES {r['payout']:,}{LT}/b>{LT}/td>"
+        f"{LT}td style='padding:10px;font-size:12px;color:#334155;'>{r['note']}{LT}/td>"
+        f"{LT}/tr>"
     )
 
 banner = (
-    "<div style='background:#0f172a;color:#ffffff;padding:18px 24px;font-family:sans-serif;'>"
-    "<h2 style='margin:0 0 6px 0;'>ArcGIS Field Mobilisation & Automated Command Dashboard (Nyalenda Wards)</h2>"
-    "<div style='font-size:13px;color:#cbd5e1;'>"
-    f"<b>Verified Supporters:</b> {total_rec:,} &nbsp;|&nbsp; "
-    f"<b>Distance Walked:</b> {total_km} km &nbsp;|&nbsp; "
-    f"<b>Daily Payroll Liability:</b> KES {total_kes:,} (Cap: KES 150,000) &nbsp;|&nbsp; "
-    f"<b>Cost / Supporter:</b> KES {cost_per}"
-    "</div></div>"
+    f"{LT}div style='background:#0f172a;color:#ffffff;padding:18px 24px;font-family:sans-serif;'>"
+    f"{LT}h2 style='margin:0 0 6px 0;'>ArcGIS Field Mobilisation & Automated Command Dashboard (Nyalenda Wards){LT}/h2>"
+    f"{LT}div style='font-size:13px;color:#cbd5e1;'>"
+    f"{LT}b>Verified Supporters:{LT}/b> {total_rec:,} &nbsp;|&nbsp; "
+    f"{LT}b>Distance Walked:{LT}/b> {total_km} km &nbsp;|&nbsp; "
+    f"{LT}b>Daily Payroll Liability:{LT}/b> KES {total_kes:,} (Cap: KES 150,000) &nbsp;|&nbsp; "
+    f"{LT}b>Cost / Supporter:{LT}/b> KES {cost_per}"
+    f"{LT}/div>{LT}/div>"
 )
 
 table_block = (
-    "<div style='max-width:1280px;margin:20px auto;padding:16px;background:#ffffff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);font-family:sans-serif;'>"
-    "<h3 style='margin-top:0;color:#0f172a;'>Live Mobiliser Weighted Score, Anti-Fraud Status & KES 3k-7k Payout Matrix</h3>"
-    "<table style='width:100%;border-collapse:collapse;font-size:13px;text-align:left;'>"
-    "<thead><tr style='background:#f8fafc;border-bottom:2px solid #cbd5e1;'>"
-    "<th style='padding:10px;'>Mobiliser</th><th style='padding:10px;'>Polling Station & Estate</th>"
-    "<th style='padding:10px;'>Walked</th><th style='padding:10px;'>Rep / AI</th>"
-    "<th style='padding:10px;'>Audit Status</th><th style='padding:10px;'>Score</th>"
-    "<th style='padding:10px;'>Earned Pay</th><th style='padding:10px;'>2:00 PM Coaching Gap</th>"
-    "</tr></thead><tbody>" + "".join(rows_html) + "</tbody></table>"
-    "<div style='margin-top:18px;text-align:center;'>"
+    f"{LT}div style='max-width:1280px;margin:20px auto;padding:16px;background:#ffffff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);font-family:sans-serif;'>"
+    f"{LT}h3 style='margin-top:0;color:#0f172a;'>Live Mobiliser Weighted Score, Anti-Fraud Status & KES 3k-7k Payout Matrix{LT}/h3>"
+    f"{LT}table style='width:100%;border-collapse:collapse;font-size:13px;text-align:left;'>"
+    f"{LT}thead>{LT}tr style='background:#f8fafc;border-bottom:2px solid #cbd5e1;'>"
+    f"{LT}th style='padding:10px;'>Mobiliser{LT}/th>{LT}th style='padding:10px;'>Polling Station & Estate{LT}/th>"
+    f"{LT}th style='padding:10px;'>Walked{LT}/th>{LT}th style='padding:10px;'>Rep / AI{LT}/th>"
