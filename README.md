@@ -1,5 +1,10 @@
 # Real-Time ArcGIS Field Mobilisation & Automated Command System
 
+**[View Live Interactive Command Dashboard (GitHub Pages)](https://github.io)**
+
+![Command Dashboard Statistical Audit Summary](outputs/campaign_dashboard_summary.png)
+
+
 `ArcGIS Pro` `ArcGIS Dashboards` `ArcGIS Survey123` `ArcGIS Field Maps` `ArcGIS Arcade` `Python` `AI Vision` `Webhooks` `Geospatial Analytics` `Automated Payroll`
 
 An end-to-end geospatial command and field operations pipeline that captures mobile rally data, verifies crowd counts with AI vision, detects spatial/photo fraud, updates live ArcGIS Dashboards every 30 seconds, and dispatches automated 2:00 PM coaching nudges and 5:30 PM M-Pesa payroll summaries.
