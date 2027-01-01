@@ -103,7 +103,7 @@ plt.tight_layout()
 plt.savefig("outputs/campaign_dashboard_summary.png")
 plt.close()
 
-m = folium.Map(location=[-0.1245, 34.7600], zoom_start=13, tiles="CartoDB positron")
+m = folium.Map(location=[-0.1245, 34.7600], zoom_start=13, tiles="OpenStreetMap")
 Fullscreen().add_to(m)
 
 ps_reached = df.groupby("ps")["harmonized"].sum().to_dict()
