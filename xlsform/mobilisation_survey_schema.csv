@@ -1,1 +1,23 @@
 
+type,name,label,calculation,relevant,parameters,appearance
+start,start_time,Start Time,,,,
+end,end_time,End Time,,,,
+deviceid,device_id,Device ID,,,,
+text,mobiliser_id,Enter Mobiliser ID,,,required=yes,
+calculate,mobiliser_name,Mobiliser Name,"pulldata('mobilisers_lookup','full_name','id',${mobiliser_id})",,,
+calculate,assigned_ps,Assigned Polling Station,"pulldata('mobilisers_lookup','polling_station','id',${mobiliser_id})",,,
+note,welcome_banner,"Welcome ${mobiliser_name} (${assigned_ps})",,"${mobiliser_name} != ''",,
+geopoint,rally_gps,Capture Current GPS Location,,,required=yes,maps
+calculate,gps_detected_ps,Auto-Detected Polling Station,"pulldata('@layer','getValueAt','attributes.PS_NAME','YOUR_POLLING_STATION_LAYER_URL',${rally_gps})",,,
+calculate,zone_status,Zone Verification,"if(${assigned_ps}=${gps_detected_ps},'IN_ASSIGNED_ZONE','OUTSIDE_ZONE')",,,
+select_one_from_file estates_lookup.csv,estate_visited,Select Estate Visited,,,"choice_filter=polling_station=${gps_detected_ps} or polling_station=${assigned_ps}",autocomplete
+geotrace,walk_track,Record Walk Route (Geocrumbs),,,method=streaming,
+calculate,distance_km,Distance Walked (km),"round(distance(${walk_track})/1000,2)",,,
+integer,reported_count,Number of Supporters Met,,,required=yes,
+calculate,recruits_per_km,Supporters per km,"if(${distance_km}>0,round(${reported_count}/${distance_km},1),${reported_count})",,,
+image,crowd_selfie,Take Live Crowd Selfie,,,"method=camera watermark=""ID:${mobiliser_id}|PS:${gps_detected_ps}|@[lat],@[lon]|@[timestamp]""",
+file,rally_video,Upload Short Video (Max 20s),,,accept=video/*,
+select_one yes_no,request_meet,Request Candidate Live Call?,"if(${reported_count}>=30,'yes','no')",,,horizontal
+note,meet_qr_display,Scan QR Code to Join Live Google Meet,,"${request_meet}='yes'",,
+integer,ai_count,AI Verified Count,,,readonly=yes,
+text,duplicate_flag,Duplicate Photo Status,,,readonly=yes,
