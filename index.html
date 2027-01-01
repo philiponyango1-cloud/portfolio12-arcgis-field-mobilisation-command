@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_a3e8c97c213d2d49ce0fed6a895246b1 {
+                    position: relative;
+                    width: 100.0vw;
+                    height: 100.0vh;
+
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>/*
+ * Glyphicons Halflings -- the icon font used by folium's default Awesome Markers
+ * (Icon(prefix="glyphicon")). Extracted from Bootstrap 3's glyphicon rules only.
+ *
+ * folium previously loaded netdna's bootstrap-glyphicons.css, which despite its
+ * name ships a full Bootstrap-3 base stylesheet (normalize reset + global `body`
+ * rules) that leaked onto the host page (GH-1820). This file provides just the
+ * @font-face and .glyphicon/.glyphicon-* rules needed for the markers, with no
+ * page-wide side effects. Font files are served from jsDelivr.
+ */
+@font-face{font-family:'Glyphicons Halflings';src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot');src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot?#iefix') format('embedded-opentype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.woff') format('woff'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.ttf') format('truetype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.svg#glyphicons-halflingsregular') format('svg');}.glyphicon{position:relative;top:1px;display:inline-block;font-family:'Glyphicons Halflings';font-style:normal;font-weight:normal;line-height:1;-webkit-font-smoothing:antialiased;}
+.glyphicon-asterisk:before{content:"\2a";}
+.glyphicon-plus:before{content:"\2b";}
+.glyphicon-euro:before{content:"\20ac";}
+.glyphicon-minus:before{content:"\2212";}
+.glyphicon-cloud:before{content:"\2601";}
+.glyphicon-envelope:before{content:"\2709";}
+.glyphicon-pencil:before{content:"\270f";}
+.glyphicon-glass:before{content:"\e001";}
+.glyphicon-music:before{content:"\e002";}
+.glyphicon-search:before{content:"\e003";}
+.glyphicon-heart:before{content:"\e005";}
+.glyphicon-star:before{content:"\e006";}
+.glyphicon-star-empty:before{content:"\e007";}
+.glyphicon-user:before{content:"\e008";}
+.glyphicon-film:before{content:"\e009";}
+.glyphicon-th-large:before{content:"\e010";}
+.glyphicon-th:before{content:"\e011";}
+.glyphicon-th-list:before{content:"\e012";}
+.glyphicon-ok:before{content:"\e013";}
+.glyphicon-remove:before{content:"\e014";}
+.glyphicon-zoom-in:before{content:"\e015";}
+.glyphicon-zoom-out:before{content:"\e016";}
+.glyphicon-off:before{content:"\e017";}
+.glyphicon-signal:before{content:"\e018";}
+.glyphicon-cog:before{content:"\e019";}
+.glyphicon-trash:before{content:"\e020";}
+.glyphicon-home:before{content:"\e021";}
+.glyphicon-file:before{content:"\e022";}
+.glyphicon-time:before{content:"\e023";}
+.glyphicon-road:before{content:"\e024";}
+.glyphicon-download-alt:before{content:"\e025";}
+.glyphicon-download:before{content:"\e026";}
+.glyphicon-upload:before{content:"\e027";}
+.glyphicon-inbox:before{content:"\e028";}
+.glyphicon-play-circle:before{content:"\e029";}
+.glyphicon-repeat:before{content:"\e030";}
+.glyphicon-refresh:before{content:"\e031";}
+.glyphicon-list-alt:before{content:"\e032";}
+.glyphicon-flag:before{content:"\e034";}
+.glyphicon-headphones:before{content:"\e035";}
+.glyphicon-volume-off:before{content:"\e036";}
+.glyphicon-volume-down:before{content:"\e037";}
+.glyphicon-volume-up:before{content:"\e038";}
+.glyphicon-qrcode:before{content:"\e039";}
+.glyphicon-barcode:before{content:"\e040";}
+.glyphicon-tag:before{content:"\e041";}
+.glyphicon-tags:before{content:"\e042";}
+.glyphicon-book:before{content:"\e043";}
+.glyphicon-print:before{content:"\e045";}
+.glyphicon-font:before{content:"\e047";}
+.glyphicon-bold:before{content:"\e048";}
+.glyphicon-italic:before{content:"\e049";}
+.glyphicon-text-height:before{content:"\e050";}
+.glyphicon-text-width:before{content:"\e051";}
+.glyphicon-align-left:before{content:"\e052";}
+.glyphicon-align-center:before{content:"\e053";}
+.glyphicon-align-right:before{content:"\e054";}
+.glyphicon-align-justify:before{content:"\e055";}
+.glyphicon-list:before{content:"\e056";}
+.glyphicon-indent-left:before{content:"\e057";}
+.glyphicon-indent-right:before{content:"\e058";}
+.glyphicon-facetime-video:before{content:"\e059";}
+.glyphicon-picture:before{content:"\e060";}
+.glyphicon-map-marker:before{content:"\e062";}
+.glyphicon-adjust:before{content:"\e063";}
+.glyphicon-tint:before{content:"\e064";}
+.glyphicon-edit:before{content:"\e065";}
+.glyphicon-share:before{content:"\e066";}
+.glyphicon-check:before{content:"\e067";}
+.glyphicon-move:before{content:"\e068";}
+.glyphicon-step-backward:before{content:"\e069";}
+.glyphicon-fast-backward:before{content:"\e070";}
+.glyphicon-backward:before{content:"\e071";}
+.glyphicon-play:before{content:"\e072";}
+.glyphicon-pause:before{content:"\e073";}
+.glyphicon-stop:before{content:"\e074";}
+.glyphicon-forward:before{content:"\e075";}
+.glyphicon-fast-forward:before{content:"\e076";}
+.glyphicon-step-forward:before{content:"\e077";}
+.glyphicon-eject:before{content:"\e078";}
+.glyphicon-chevron-left:before{content:"\e079";}
+.glyphicon-chevron-right:before{content:"\e080";}
+.glyphicon-plus-sign:before{content:"\e081";}
+.glyphicon-minus-sign:before{content:"\e082";}
+.glyphicon-remove-sign:before{content:"\e083";}
+.glyphicon-ok-sign:before{content:"\e084";}
+.glyphicon-question-sign:before{content:"\e085";}
+.glyphicon-info-sign:before{content:"\e086";}
+.glyphicon-screenshot:before{content:"\e087";}
+.glyphicon-remove-circle:before{content:"\e088";}
+.glyphicon-ok-circle:before{content:"\e089";}
+.glyphicon-ban-circle:before{content:"\e090";}
+.glyphicon-arrow-left:before{content:"\e091";}
+.glyphicon-arrow-right:before{content:"\e092";}
+.glyphicon-arrow-up:before{content:"\e093";}
+.glyphicon-arrow-down:before{content:"\e094";}
+.glyphicon-share-alt:before{content:"\e095";}
+.glyphicon-resize-full:before{content:"\e096";}
+.glyphicon-resize-small:before{content:"\e097";}
+.glyphicon-exclamation-sign:before{content:"\e101";}
+.glyphicon-gift:before{content:"\e102";}
+.glyphicon-leaf:before{content:"\e103";}
+.glyphicon-eye-open:before{content:"\e105";}
+.glyphicon-eye-close:before{content:"\e106";}
+.glyphicon-warning-sign:before{content:"\e107";}
+.glyphicon-plane:before{content:"\e108";}
+.glyphicon-random:before{content:"\e110";}
+.glyphicon-comment:before{content:"\e111";}
+.glyphicon-magnet:before{content:"\e112";}
+.glyphicon-chevron-up:before{content:"\e113";}
+.glyphicon-chevron-down:before{content:"\e114";}
+.glyphicon-retweet:before{content:"\e115";}
+.glyphicon-shopping-cart:before{content:"\e116";}
+.glyphicon-folder-close:before{content:"\e117";}
+.glyphicon-folder-open:before{content:"\e118";}
+.glyphicon-resize-vertical:before{content:"\e119";}
+.glyphicon-resize-horizontal:before{content:"\e120";}
+.glyphicon-hdd:before{content:"\e121";}
+.glyphicon-bullhorn:before{content:"\e122";}
+.glyphicon-certificate:before{content:"\e124";}
+.glyphicon-thumbs-up:before{content:"\e125";}
+.glyphicon-thumbs-down:before{content:"\e126";}
+.glyphicon-hand-right:before{content:"\e127";}
+.glyphicon-hand-left:before{content:"\e128";}
+.glyphicon-hand-up:before{content:"\e129";}
+.glyphicon-hand-down:before{content:"\e130";}
+.glyphicon-circle-arrow-right:before{content:"\e131";}
+.glyphicon-circle-arrow-left:before{content:"\e132";}
+.glyphicon-circle-arrow-up:before{content:"\e133";}
+.glyphicon-circle-arrow-down:before{content:"\e134";}
+.glyphicon-globe:before{content:"\e135";}
+.glyphicon-tasks:before{content:"\e137";}
+.glyphicon-filter:before{content:"\e138";}
+.glyphicon-fullscreen:before{content:"\e140";}
+.glyphicon-dashboard:before{content:"\e141";}
+.glyphicon-heart-empty:before{content:"\e143";}
+.glyphicon-link:before{content:"\e144";}
+.glyphicon-phone:before{content:"\e145";}
+.glyphicon-usd:before{content:"\e148";}
+.glyphicon-gbp:before{content:"\e149";}
+.glyphicon-sort:before{content:"\e150";}
+.glyphicon-sort-by-alphabet:before{content:"\e151";}
+.glyphicon-sort-by-alphabet-alt:before{content:"\e152";}
+.glyphicon-sort-by-order:before{content:"\e153";}
+.glyphicon-sort-by-order-alt:before{content:"\e154";}
+.glyphicon-sort-by-attributes:before{content:"\e155";}
+.glyphicon-sort-by-attributes-alt:before{content:"\e156";}
+.glyphicon-unchecked:before{content:"\e157";}
+.glyphicon-expand:before{content:"\e158";}
+.glyphicon-collapse-down:before{content:"\e159";}
+.glyphicon-collapse-up:before{content:"\e160";}
+.glyphicon-log-in:before{content:"\e161";}
+.glyphicon-flash:before{content:"\e162";}
+.glyphicon-log-out:before{content:"\e163";}
+.glyphicon-new-window:before{content:"\e164";}
+.glyphicon-record:before{content:"\e165";}
+.glyphicon-save:before{content:"\e166";}
+.glyphicon-open:before{content:"\e167";}
+.glyphicon-saved:before{content:"\e168";}
+.glyphicon-import:before{content:"\e169";}
+.glyphicon-export:before{content:"\e170";}
+.glyphicon-send:before{content:"\e171";}
+.glyphicon-floppy-disk:before{content:"\e172";}
+.glyphicon-floppy-saved:before{content:"\e173";}
+.glyphicon-floppy-remove:before{content:"\e174";}
+.glyphicon-floppy-save:before{content:"\e175";}
+.glyphicon-floppy-open:before{content:"\e176";}
+.glyphicon-credit-card:before{content:"\e177";}
+.glyphicon-transfer:before{content:"\e178";}
+.glyphicon-cutlery:before{content:"\e179";}
+.glyphicon-header:before{content:"\e180";}
+.glyphicon-compressed:before{content:"\e181";}
+.glyphicon-earphone:before{content:"\e182";}
+.glyphicon-phone-alt:before{content:"\e183";}
+.glyphicon-tower:before{content:"\e184";}
+.glyphicon-stats:before{content:"\e185";}
+.glyphicon-sd-video:before{content:"\e186";}
+.glyphicon-hd-video:before{content:"\e187";}
+.glyphicon-subtitles:before{content:"\e188";}
+.glyphicon-sound-stereo:before{content:"\e189";}
+.glyphicon-sound-dolby:before{content:"\e190";}
+.glyphicon-sound-5-1:before{content:"\e191";}
+.glyphicon-sound-6-1:before{content:"\e192";}
+.glyphicon-sound-7-1:before{content:"\e193";}
+.glyphicon-copyright-mark:before{content:"\e194";}
+.glyphicon-registration-mark:before{content:"\e195";}
+.glyphicon-cloud-download:before{content:"\e197";}
+.glyphicon-cloud-upload:before{content:"\e198";}
+.glyphicon-tree-conifer:before{content:"\e199";}
+.glyphicon-tree-deciduous:before{content:"\e200";}
+.glyphicon-briefcase:before{content:"\1f4bc";}
+.glyphicon-calendar:before{content:"\1f4c5";}
+.glyphicon-pushpin:before{content:"\1f4cc";}
+.glyphicon-paperclip:before{content:"\1f4ce";}
+.glyphicon-camera:before{content:"\1f4f7";}
+.glyphicon-lock:before{content:"\1f512";}
+.glyphicon-bell:before{content:"\1f514";}
+.glyphicon-bookmark:before{content:"\1f516";}
+.glyphicon-fire:before{content:"\1f525";}
+.glyphicon-wrench:before{content:"\1f527";}
+</style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.fullscreen@3.0.0/Control.FullScreen.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.fullscreen@3.0.0/Control.FullScreen.css"/>
+    
+            
+        
+    
+            
+        
+    
+            
+        
+    
+            
+        
+</head>
+<body>
+    
+    <div style='background:#0f172a;color:#fff;padding:16px 22px;font-family:sans-serif;'><h2 style='margin:0 0 6px 0;'>ArcGIS Field Mobilisation & Automated Command Dashboard (Nyalenda Wards)</h2><div style='font-size:13px;color:#cbd5e1;'>Verified Supporters: 278 | Distance: 19.0 km | Daily Payroll: KES 15,000 | Cost/Supporter: KES 53.96</div></div>
+    <div style='max-width:1280px;margin:20px auto;padding:16px;background:#fff;border-radius:8px;font-family:sans-serif;'><h3 style='margin-top:0;'>Live Mobiliser Weighted Score, Anti-Fraud Status & KES 3k-7k Payout Matrix</h3><table style='width:100%;border-collapse:collapse;font-size:13px;text-align:left;'><tr style='background:#f8fafc;border-bottom:2px solid #cbd5e1;'><th style='padding:8px;'>Mobiliser</th><th>Station</th><th>Walked</th><th>Rep/AI</th><th>Status</th><th>Score</th><th>Pay</th><th>Coaching Gap</th></tr><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:8px;'>MOB001 - Kevin Otieno</td><td>Nyalenda Railways Primary (Kowino Estate)</td><td>6.4 km</td><td>108/104</td><td>VERIFIED MATCH</td><td>100.0 pts</td><td>KES 7,000</td><td>Max tier unlocked! Keep logging for Saturday bonus.</td></tr><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:8px;'>MOB002 - Mercy Akinyi</td><td>Nyalenda Primary School (Kilo Junction Area)</td><td>4.5 km</td><td>62/59</td><td>VERIFIED MATCH</td><td>70.9 pts</td><td>KES 5,000</td><td>14.1 pts (~29 recruits or +1.5 km) to KES 7,000</td></tr><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:8px;'>MOB003 - Brian Omondi</td><td>Dunga Primary School (Dunga Beach & Estate)</td><td>3.1 km</td><td>95/34</td><td>VARIANCE (AI USED)</td><td>48.2 pts</td><td>KES 3,000</td><td>11.8 pts (~24 recruits or +1.2 km) to KES 5,000</td></tr><tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:8px;'>MOB004 - Faith Adhiambo</td><td>Joel Omino Primary School (Got Owak)</td><td>5.0 km</td><td>80/78</td><td>DUPLICATE HOLD</td><td>0.0 pts</td><td>KES 0</td><td>Action Required: Retake live crowd selfie.</td></tr></table><div style='margin-top:16px;text-align:center;'><img src='outputs/campaign_dashboard_summary.png' style='max-width:100%;'></div></div>
+    
+            <div class="folium-map" id="map_a3e8c97c213d2d49ce0fed6a895246b1" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_a3e8c97c213d2d49ce0fed6a895246b1 = L.map(
+                "map_a3e8c97c213d2d49ce0fed6a895246b1",
+                {
+                    center: [-0.1245, 34.76],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 13,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_e62af5de40c5589711ea80666b59bf7c = L.tileLayer(
+                "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 20,
+  "maxNativeZoom": 20,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
+  "subdomains": "abcd",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_e62af5de40c5589711ea80666b59bf7c.addTo(map_a3e8c97c213d2d49ce0fed6a895246b1);
+        
+    
+            L.control.fullscreen(
+                {
+  "position": "topleft",
+  "title": "Full Screen",
+  "titleCancel": "Exit Full Screen",
+  "forceSeparateButton": false,
+}
+            ).addTo(map_a3e8c97c213d2d49ce0fed6a895246b1);
+        
+    
+            var feature_group_c979313f27770748c97f566256fcf3be = L.featureGroup(
+                [],
+                {
+}
+            );
+        
+    
+            var circle_71e12885dcf32c4afce8bd73764b0f21 = L.circle(
+                [-0.1185, 34.7642],
+                {
+  "stroke": true,
+  "color": "#16a34a",
+  "weight": 3,
+  "opacity": 1.0,
+  "lineCap": "round",
+  "lineJoin": "round",
+  "dashArray": null,
+  "dashOffset": null,
+  "fill": true,
+  "fillColor": "#16a34a",
+  "fillOpacity": 0.32,
+  "fillRule": "evenodd",
+  "bubblingMouseEvents": true,
+  "radius": 520,
+}
+            ).addTo(feature_group_c979313f27770748c97f566256fcf3be);
+        
+    
+        var popup_5f9c7cb3105e7985875e31f3edefac7c = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_210b77023eb57fcf9137ebe04bdc24bf = $(`<div id="html_210b77023eb57fcf9137ebe04bdc24bf" style="width: 100.0%; height: 100.0%;"><b>Nyalenda Railways Primary</b><br>Ward: Nyalenda A<br>Estates: Kowino, Western<br>Reached: 106/100 (Target Met (106% of Target))</div>`)[0];
+            
+                popup_5f9c7cb3105e7985875e31f3edefac7c.setContent(html_210b77023eb57fcf9137ebe04bdc24bf);
+            
+        
+        
+        
+
+        circle_71e12885dcf32c4afce8bd73764b0f21.bindPopup(popup_5f9c7cb3105e7985875e31f3edefac7c)
+        ;
+
+        
+        
+        
+    
+    
+            var circle_437269781be3d6506a0ef51a9260aae9 = L.circle(
+                [-0.1235, 34.7695],
+                {
+  "stroke": true,
+  "color": "#16a34a",
+  "weight": 3,
+  "opacity": 1.0,
+  "lineCap": "round",
+  "lineJoin": "round",
+  "dashArray": null,
+  "dashOffset": null,
+  "fill": true,
+  "fillColor": "#16a34a",
+  "fillOpacity": 0.32,
+  "fillRule": "evenodd",
+  "bubblingMouseEvents": true,
+  "radius": 520,
+}
+            ).addTo(feature_group_c979313f27770748c97f566256fcf3be);
+        
+    
+        var popup_7783503018c1dafa33e7475b55df1d0e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_5fdf05c6af0358dd7397d5325b8db206 = $(`<div id="html_5fdf05c6af0358dd7397d5325b8db206" style="width: 100.0%; height: 100.0%;"><b>Nyalenda Primary School</b><br>Ward: Nyalenda B<br>Estates: Kilo Junction, Central<br>Reached: 60/100 (Target Met (60% of Target))</div>`)[0];
+            
+                popup_7783503018c1dafa33e7475b55df1d0e.setContent(html_5fdf05c6af0358dd7397d5325b8db206);
+            
+        
+        
+        
+
+        circle_437269781be3d6506a0ef51a9260aae9.bindPopup(popup_7783503018c1dafa33e7475b55df1d0e)
+        ;
+
+        
+        
+        
+    
+    
+            var circle_2ba9dfd057de469b86bd99648cc0f6ee = L.circle(
+                [-0.138, 34.7395],
+                {
+  "stroke": true,
+  "color": "#f59e0b",
+  "weight": 3,
+  "opacity": 1.0,
+  "lineCap": "round",
+  "lineJoin": "round",
+  "dashArray": null,
+  "dashOffset": null,
+  "fill": true,
+  "fillColor": "#f59e0b",
+  "fillOpacity": 0.32,
+  "fillRule": "evenodd",
+  "bubblingMouseEvents": true,
+  "radius": 520,
+}
+            ).addTo(feature_group_c979313f27770748c97f566256fcf3be);
+        
+    
+        var popup_4fd532264d7e781c545900b4973d57c7 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_05c71235a564a747b55287181d392bc6 = $(`<div id="html_05c71235a564a747b55287181d392bc6" style="width: 100.0%; height: 100.0%;"><b>Dunga Primary School</b><br>Ward: Nyalenda A<br>Estates: Dunga Beach, Nanga<br>Reached: 34/80 (In Progress (42% of Target))</div>`)[0];
+            
+                popup_4fd532264d7e781c545900b4973d57c7.setContent(html_05c71235a564a747b55287181d392bc6);
+            
+        
+        
+        
+
+        circle_2ba9dfd057de469b86bd99648cc0f6ee.bindPopup(popup_4fd532264d7e781c545900b4973d57c7)
+        ;
+
+        
+        
+        
+    
+    
+            var circle_b73500bbb7318b676ce21931ef489fe2 = L.circle(
+                [-0.112, 34.772],
+                {
+  "stroke": true,
+  "color": "#16a34a",
+  "weight": 3,
+  "opacity": 1.0,
+  "lineCap": "round",
+  "lineJoin": "round",
+  "dashArray": null,
+  "dashOffset": null,
+  "fill": true,
+  "fillColor": "#16a34a",
+  "fillOpacity": 0.32,
+  "fillRule": "evenodd",
+  "bubblingMouseEvents": true,
+  "radius": 520,
+}
+            ).addTo(feature_group_c979313f27770748c97f566256fcf3be);
+        
+    
+        var popup_3540e44e1e8e91eed0315a86ff743fac = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_d95d7afbc6f7fa2055e5f04f83dbd7b7 = $(`<div id="html_d95d7afbc6f7fa2055e5f04f83dbd7b7" style="width: 100.0%; height: 100.0%;"><b>Joel Omino Primary School</b><br>Ward: Nyalenda B<br>Estates: Got Owak, Polyview<br>Reached: 78/90 (Target Met (87% of Target))</div>`)[0];
+            
+                popup_3540e44e1e8e91eed0315a86ff743fac.setContent(html_d95d7afbc6f7fa2055e5f04f83dbd7b7);
+            
+        
+        
+        
+
+        circle_b73500bbb7318b676ce21931ef489fe2.bindPopup(popup_3540e44e1e8e91eed0315a86ff743fac)
+        ;
+
+        
+        
+        
+    
+    
+            var circle_7af9e22541133bc2e7a8a6c167b6b899 = L.circle(
+                [-0.126, 34.756],
+                {
+  "stroke": true,
+  "color": "#dc2626",
+  "weight": 3,
+  "opacity": 1.0,
+  "lineCap": "round",
+  "lineJoin": "round",
+  "dashArray": null,
+  "dashOffset": null,
+  "fill": true,
+  "fillColor": "#dc2626",
+  "fillOpacity": 0.32,
+  "fillRule": "evenodd",
+  "bubblingMouseEvents": true,
+  "radius": 520,
+}
+            ).addTo(feature_group_c979313f27770748c97f566256fcf3be);
+        
+    
+        var popup_cb881a1553f0abd87240bb217193c961 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_004b4a56a36e07a26f3405c776bf4603 = $(`<div id="html_004b4a56a36e07a26f3405c776bf4603" style="width: 100.0%; height: 100.0%;"><b>Pandpieri Primary School</b><br>Ward: Nyalenda A<br>Estates: Pandpieri, Kajulu Border<br>Reached: 0/85 (URGENT ATTENTION (0 Visits))</div>`)[0];
+            
+                popup_cb881a1553f0abd87240bb217193c961.setContent(html_004b4a56a36e07a26f3405c776bf4603);
+            
+        
+        
+        
+
+        circle_7af9e22541133bc2e7a8a6c167b6b899.bindPopup(popup_cb881a1553f0abd87240bb217193c961)
+        ;
+
+        
+        
+        
+    
+    
+            feature_group_c979313f27770748c97f566256fcf3be.addTo(map_a3e8c97c213d2d49ce0fed6a895246b1);
+        
+    
+            var feature_group_82ef34fa2d2b98a67c494086d315eef0 = L.featureGroup(
+                [],
+                {
+}
+            );
+        
+    
+            var poly_line_77571cf590374d7f216e96664494144d = L.polyline(
+                [[-0.1205, 34.761], [-0.1195, 34.7625], [-0.1185, 34.7642], [-0.1172, 34.766]],
+                {
+  "stroke": true,
+  "color": "#2563eb",
+  "weight": 4,
+  "opacity": 0.85,
+  "lineCap": "round",
+  "lineJoin": "round",
+  "dashArray": null,
+  "dashOffset": null,
+  "fill": false,
+  "fillColor": "#2563eb",
+  "fillOpacity": 0.2,
+  "fillRule": "evenodd",
+  "bubblingMouseEvents": true,
+  "smoothFactor": 1.0,
+  "noClip": false,
+}
+            ).addTo(feature_group_82ef34fa2d2b98a67c494086d315eef0);
+        
+    
+            poly_line_77571cf590374d7f216e96664494144d.bindTooltip(
+                `<div>
+                     Kevin Otieno - 6.4 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_243852dac6794667c4edeb5fb336e2c7 = L.marker(
+                [-0.1185, 34.7642],
+                {
+}
+            ).addTo(feature_group_82ef34fa2d2b98a67c494086d315eef0);
+        
+    
+            var icon_e5bfe419b9ec689d3212b87e1c4180c6 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "user",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_49634ba3957975aacaac87450ba15f9f = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_1581469e6314c26780456939432885c9 = $(`<div id="html_1581469e6314c26780456939432885c9" style="width: 100.0%; height: 100.0%;"><b>Kevin Otieno (MOB001)</b><br>Nyalenda Railways Primary (Kowino Estate)<br>Score: 100.0 pts - KES 7,000</div>`)[0];
+            
+                popup_49634ba3957975aacaac87450ba15f9f.setContent(html_1581469e6314c26780456939432885c9);
+            
+        
+        
+        
+
+        marker_243852dac6794667c4edeb5fb336e2c7.bindPopup(popup_49634ba3957975aacaac87450ba15f9f)
+        ;
+
+        
+        
+        
+    
+    
+                {
+                    const element = marker_243852dac6794667c4edeb5fb336e2c7.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_243852dac6794667c4edeb5fb336e2c7.setIcon(icon_e5bfe419b9ec689d3212b87e1c4180c6);
+            
+    
+            var poly_line_32f33b5524e2f57e467963c2c97deaa9 = L.polyline(
+                [[-0.1255, 34.767], [-0.1245, 34.7682], [-0.1235, 34.7695]],
+                {
+  "stroke": true,
+  "color": "#2563eb",
+  "weight": 4,
+  "opacity": 0.85,
+  "lineCap": "round",
+  "lineJoin": "round",
+  "dashArray": null,
+  "dashOffset": null,
+  "fill": false,
+  "fillColor": "#2563eb",
+  "fillOpacity": 0.2,
+  "fillRule": "evenodd",
+  "bubblingMouseEvents": true,
+  "smoothFactor": 1.0,
+  "noClip": false,
+}
+            ).addTo(feature_group_82ef34fa2d2b98a67c494086d315eef0);
+        
+    
+            poly_line_32f33b5524e2f57e467963c2c97deaa9.bindTooltip(
+                `<div>
+                     Mercy Akinyi - 4.5 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_ecaf3ad1d4da56208a2f326ce2448369 = L.marker(
+                [-0.1235, 34.7695],
+                {
+}
+            ).addTo(feature_group_82ef34fa2d2b98a67c494086d315eef0);
+        
+    
+            var icon_acbbae9ca67cd54121caa3d32f59a852 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "user",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_c70fb54acc751c7091fff30dbb6c75b4 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_0f9e7e9f8167f0ac4c67b13df80130f8 = $(`<div id="html_0f9e7e9f8167f0ac4c67b13df80130f8" style="width: 100.0%; height: 100.0%;"><b>Mercy Akinyi (MOB002)</b><br>Nyalenda Primary School (Kilo Junction Area)<br>Score: 70.9 pts - KES 5,000</div>`)[0];
+            
+                popup_c70fb54acc751c7091fff30dbb6c75b4.setContent(html_0f9e7e9f8167f0ac4c67b13df80130f8);
+            
+        
+        
+        
+
+        marker_ecaf3ad1d4da56208a2f326ce2448369.bindPopup(popup_c70fb54acc751c7091fff30dbb6c75b4)
+        ;
+
+        
+        
+        
+    
+    
+                {
+                    const element = marker_ecaf3ad1d4da56208a2f326ce2448369.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_ecaf3ad1d4da56208a2f326ce2448369.setIcon(icon_acbbae9ca67cd54121caa3d32f59a852);
+            
+    
+            var poly_line_589466116f3032ccb70d22bc037fedfb = L.polyline(
+                [[-0.136, 34.742], [-0.137, 34.7408], [-0.138, 34.7395]],
+                {
+  "stroke": true,
+  "color": "#2563eb",
+  "weight": 4,
+  "opacity": 0.85,
+  "lineCap": "round",
+  "lineJoin": "round",
+  "dashArray": null,
+  "dashOffset": null,
+  "fill": false,
+  "fillColor": "#2563eb",
+  "fillOpacity": 0.2,
+  "fillRule": "evenodd",
+  "bubblingMouseEvents": true,
+  "smoothFactor": 1.0,
+  "noClip": false,
+}
+            ).addTo(feature_group_82ef34fa2d2b98a67c494086d315eef0);
+        
+    
+            poly_line_589466116f3032ccb70d22bc037fedfb.bindTooltip(
+                `<div>
+                     Brian Omondi - 3.1 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_04664863f6415f8024741db6a5cfd9a7 = L.marker(
+                [-0.138, 34.7395],
+                {
+}
+            ).addTo(feature_group_82ef34fa2d2b98a67c494086d315eef0);
+        
+    
+            var icon_875618a6130ec15710de7644fb74a8b6 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "orange",
+  "iconColor": "white",
+  "icon": "user",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_85a6f4de11d70de8b4f8cf0e4380254f = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_3a06ed5543b3eeed2beabb6e9920d9a5 = $(`<div id="html_3a06ed5543b3eeed2beabb6e9920d9a5" style="width: 100.0%; height: 100.0%;"><b>Brian Omondi (MOB003)</b><br>Dunga Primary School (Dunga Beach & Estate)<br>Score: 48.2 pts - KES 3,000</div>`)[0];
+            
+                popup_85a6f4de11d70de8b4f8cf0e4380254f.setContent(html_3a06ed5543b3eeed2beabb6e9920d9a5);
+            
+        
+        
+        
+
+        marker_04664863f6415f8024741db6a5cfd9a7.bindPopup(popup_85a6f4de11d70de8b4f8cf0e4380254f)
+        ;
+
+        
+        
+        
+    
+    
+                {
+                    const element = marker_04664863f6415f8024741db6a5cfd9a7.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_04664863f6415f8024741db6a5cfd9a7.setIcon(icon_875618a6130ec15710de7644fb74a8b6);
+            
+    
+            var poly_line_be8177bd23bb85af7a8ba295d8b431fe = L.polyline(
+                [[-0.114, 34.77], [-0.113, 34.771], [-0.112, 34.772]],
+                {
+  "stroke": true,
+  "color": "#2563eb",
+  "weight": 4,
+  "opacity": 0.85,
+  "lineCap": "round",
+  "lineJoin": "round",
+  "dashArray": null,
+  "dashOffset": null,
+  "fill": false,
+  "fillColor": "#2563eb",
+  "fillOpacity": 0.2,
+  "fillRule": "evenodd",
+  "bubblingMouseEvents": true,
+  "smoothFactor": 1.0,
+  "noClip": false,
+}
+            ).addTo(feature_group_82ef34fa2d2b98a67c494086d315eef0);
+        
+    
+            poly_line_be8177bd23bb85af7a8ba295d8b431fe.bindTooltip(
+                `<div>
+                     Faith Adhiambo - 5.0 km
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_e600b0c780a40afefaa8401cf544198b = L.marker(
+                [-0.112, 34.772],
+                {
+}
+            ).addTo(feature_group_82ef34fa2d2b98a67c494086d315eef0);
+        
+    
+            var icon_39e0b0aff0657211875d4b8c3c5dd194 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "user",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_5e39d983b7304c584e21cc7731099a4f = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+        
+        
+        
+        
+            var html_33777b4c636de0dfc781ef2b4d99f760 = $(`<div id="html_33777b4c636de0dfc781ef2b4d99f760" style="width: 100.0%; height: 100.0%;"><b>Faith Adhiambo (MOB004)</b><br>Joel Omino Primary School (Got Owak)<br>Score: 0.0 pts - KES 0</div>`)[0];
+            
+                popup_5e39d983b7304c584e21cc7731099a4f.setContent(html_33777b4c636de0dfc781ef2b4d99f760);
+            
+        
+        
+        
+
+        marker_e600b0c780a40afefaa8401cf544198b.bindPopup(popup_5e39d983b7304c584e21cc7731099a4f)
+        ;
+
+        
+        
+        
+    
+    
+                {
+                    const element = marker_e600b0c780a40afefaa8401cf544198b.getElement();
+                    if (element) {
+                        element.style.width = "";
+                        element.style.height = "";
+                        element.style.marginLeft = "";
+                        element.style.marginTop = "";
+                    }
+                }
+                marker_e600b0c780a40afefaa8401cf544198b.setIcon(icon_39e0b0aff0657211875d4b8c3c5dd194);
+            
+    
+            feature_group_82ef34fa2d2b98a67c494086d315eef0.addTo(map_a3e8c97c213d2d49ce0fed6a895246b1);
+        
+    
+            var layer_control_1bffb70653c9f8ed672a15b257bea51a_layers = {
+                base_layers : {
+                    "cartodbpositron" : tile_layer_e62af5de40c5589711ea80666b59bf7c,
+                },
+                overlays :  {
+                    "Polling Station Catchments (Attention Color-Coded)" : feature_group_c979313f27770748c97f566256fcf3be,
+                    "Mobiliser GPS Geocrumb Walk Tracks" : feature_group_82ef34fa2d2b98a67c494086d315eef0,
+                },
+            };
+            let layer_control_1bffb70653c9f8ed672a15b257bea51a = L.control.layers(
+                layer_control_1bffb70653c9f8ed672a15b257bea51a_layers.base_layers,
+                layer_control_1bffb70653c9f8ed672a15b257bea51a_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_a3e8c97c213d2d49ce0fed6a895246b1);
+
+        
+</script>
+</html>
