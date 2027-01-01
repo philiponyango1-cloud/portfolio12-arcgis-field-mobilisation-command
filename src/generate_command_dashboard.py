@@ -1,5 +1,4 @@
 import os
-from string import Template
 import pandas as pd
 import matplotlib.pyplot as plt
 import folium
@@ -7,34 +6,33 @@ from folium.plugins import Fullscreen
 
 os.makedirs("outputs", exist_ok=True)
 
-# 1. Sample Field Mobilisation Submissions (Nyalenda A & B Wards, Kisumu)
 submissions = [
     {
         "id": "MOB001", "name": "Kevin Otieno", "phone": "+254712000001",
         "ward": "Nyalenda A", "ps": "Nyalenda Railways Primary", "estate": "Kowino Estate",
         "km": 6.4, "reported": 108, "ai": 104, "dup": "UNIQUE", "zone": "IN_ASSIGNED_ZONE",
-        "meet": "Yes", "lat": -0.1185, "lon": 34.7642,
+        "lat": -0.1185, "lon": 34.7642,
         "track": [[-0.1205, 34.7610], [-0.1195, 34.7625], [-0.1185, 34.7642], [-0.1172, 34.7660]]
     },
     {
         "id": "MOB002", "name": "Mercy Akinyi", "phone": "+254712000002",
         "ward": "Nyalenda B", "ps": "Nyalenda Primary School", "estate": "Kilo Junction Area",
         "km": 4.5, "reported": 62, "ai": 59, "dup": "UNIQUE", "zone": "IN_ASSIGNED_ZONE",
-        "meet": "Yes", "lat": -0.1235, "lon": 34.7695,
+        "lat": -0.1235, "lon": 34.7695,
         "track": [[-0.1255, 34.7670], [-0.1245, 34.7682], [-0.1235, 34.7695]]
     },
     {
         "id": "MOB003", "name": "Brian Omondi", "phone": "+254712000003",
         "ward": "Nyalenda A", "ps": "Dunga Primary School", "estate": "Dunga Beach & Estate",
         "km": 3.1, "reported": 95, "ai": 34, "dup": "UNIQUE", "zone": "IN_ASSIGNED_ZONE",
-        "meet": "No", "lat": -0.1380, "lon": 34.7395,
+        "lat": -0.1380, "lon": 34.7395,
         "track": [[-0.1360, 34.7420], [-0.1370, 34.7408], [-0.1380, 34.7395]]
     },
     {
         "id": "MOB004", "name": "Faith Adhiambo", "phone": "+254712000004",
         "ward": "Nyalenda B", "ps": "Joel Omino Primary School", "estate": "Got Owak",
         "km": 5.0, "reported": 80, "ai": 78, "dup": "DUPLICATE", "zone": "IN_ASSIGNED_ZONE",
-        "meet": "No", "lat": -0.1120, "lon": 34.7720,
+        "lat": -0.1120, "lon": 34.7720,
         "track": [[-0.1140, 34.7700], [-0.1130, 34.7710], [-0.1120, 34.7720]]
     }
 ]
@@ -47,22 +45,21 @@ stations = [
     {"ps": "Pandpieri Primary School", "ward": "Nyalenda A", "target": 85, "lat": -0.1260, "lon": 34.7560, "estates": "Pandpieri, Kajulu Border"}
 ]
 
-# 2. Harmonize Counts & Apply Continuous Weighted Score (KES 3,000 - 7,000)
 rows = []
 for s in submissions:
     variance = abs(s["reported"] - s["ai"]) / max(s["reported"], 1)
     if s["dup"] == "DUPLICATE" or s["zone"] == "OUTSIDE_ZONE":
         harmonized = s["ai"]
         status = "DUPLICATE HOLD"
-        badge_cls = "badge-red"
+        badge_bg = "#dc2626"
     elif variance > 0.15:
         harmonized = s["ai"]
         status = "VARIANCE (AI USED)"
-        badge_cls = "badge-orange"
+        badge_bg = "#ea580c"
     else:
         harmonized = round((s["reported"] + s["ai"]) / 2)
         status = "VERIFIED MATCH"
-        badge_cls = "badge-green"
+        badge_bg = "#16a34a"
 
     eff = round(harmonized / s["km"], 1) if s["km"] > 0 else 0.0
     score = round(
@@ -73,25 +70,24 @@ for s in submissions:
     )
 
     if status == "DUPLICATE HOLD":
-        score, payout, tier, note = 0.0, 0, "Audit Hold (KES 0)", "Action Required: Retake live crowd selfie."
+        score, payout, note = 0.0, 0, "Action Required: Retake live crowd selfie."
     elif score >= 85:
-        payout, tier, note = 7000, "Tier 3 (KES 7,000)", "Max tier unlocked! Keep logging for Saturday bonus."
+        payout, note = 7000, "Max tier unlocked! Keep logging for Saturday bonus."
     elif score >= 60:
         gap = round(85.0 - score, 1)
         need = int((gap / 50.0) * 100) + 1
-        payout, tier, note = 5000, "Tier 2 (KES 5,000)", f"{gap} pts (~{need} recruits or +1.5 km) to KES 7,000"
+        payout, note = 5000, f"{gap} pts (~{need} recruits or +1.5 km) to KES 7,000"
     elif score >= 35:
         gap = round(60.0 - score, 1)
         need = int((gap / 50.0) * 100) + 1
-        payout, tier, note = 3000, "Tier 1 (KES 3,000)", f"{gap} pts (~{need} recruits or +1.2 km) to KES 5,000"
+        payout, note = 3000, f"{gap} pts (~{need} recruits or +1.2 km) to KES 5,000"
     else:
-        payout, tier, note = 0, "Below Base (<35 pts)", "Incomplete shift — below 35 pt threshold."
+        payout, note = 0, "Incomplete shift - below 35 pt threshold."
 
-    rows.append({**s, "harmonized": harmonized, "status": status, "badge_cls": badge_cls, "eff": eff, "score": score, "payout": payout, "tier": tier, "note": note})
+    rows.append({**s, "harmonized": harmonized, "status": status, "badge_bg": badge_bg, "eff": eff, "score": score, "payout": payout, "note": note})
 
 df = pd.DataFrame(rows).sort_values(by="score", ascending=False)
 
-# 3. Generate High-Resolution Statistical Audit Chart
 plt.style.use("seaborn-v0_8-whitegrid")
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5), dpi=180)
 fig.patch.set_facecolor("#f8fafc")
@@ -117,7 +113,6 @@ plt.tight_layout()
 plt.savefig("outputs/campaign_dashboard_summary.png")
 plt.close()
 
-# 4. Build Interactive Folium Map
 m = folium.Map(location=[-0.1245, 34.7600], zoom_start=13, tiles="CartoDB positron")
 Fullscreen().add_to(m)
 
@@ -155,7 +150,7 @@ for _, r in df.iterrows():
         color="#2563eb",
         weight=4,
         opacity=0.85,
-        tooltip=f"{r['name']} ({r['id']}) — {r['km']} km walked"
+        tooltip=f"{r['name']} ({r['id']}) - {r['km']} km walked"
     ).add_to(fg_tracks)
     folium.Marker(
         location=[r["lat"], r["lon"]],
@@ -171,44 +166,46 @@ for _, r in df.iterrows():
 fg_tracks.add_to(m)
 
 folium.LayerControl(collapsed=False).add_to(m)
-map_html = m._repr_html_()
 
-# 5. Assemble Standalone Interactive Command Dashboard (index.html)
 total_rec = int(df["harmonized"].sum())
 total_km = round(df["km"].sum(), 2)
 total_kes = int(df["payout"].sum())
 cost_per = round(total_kes / max(total_rec, 1), 2)
 
-table_rows_list = []
+rows_html = []
 for _, r in df.iterrows():
-    row_str = (
-        f"<tr><td><b>{r['id']}</b> - {r['name']}</td>"
-        f"<td>{r['ps']}<br><small style='color:#64748b'>{r['estate']}</small></td>"
-        f"<td>{r['km']} km</td>"
-        f"<td>{r['reported']} / {r['ai']}</td>"
-        f"<td><span class='badge {r['badge_cls']}'>{r['status']}</span></td>"
-        f"<td><b>{r['score']} pts</b></td>"
-        f"<td><b>KES {r['payout']:,}</b></td>"
-        f"<td style='font-size:12px;color:#334155'>{r['note']}</td></tr>"
+    rows_html.append(
+        "<tr style='border-bottom:1px solid #e2e8f0;'>"
+        f"<td style='padding:10px;'><b>{r['id']}</b> - {r['name']}</td>"
+        f"<td style='padding:10px;'>{r['ps']}<br><small style='color:#64748b;'>{r['estate']}</small></td>"
+        f"<td style='padding:10px;'>{r['km']} km</td>"
+        f"<td style='padding:10px;'>{r['reported']} / {r['ai']}</td>"
+        f"<td style='padding:10px;'><span style='background:{r['badge_bg']};color:#fff;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:700;'>{r['status']}</span></td>"
+        f"<td style='padding:10px;'><b>{r['score']} pts</b></td>"
+        f"<td style='padding:10px;'><b>KES {r['payout']:,}</b></td>"
+        f"<td style='padding:10px;font-size:12px;color:#334155;'>{r['note']}</td>"
+        "</tr>"
     )
-    table_rows_list.append(row_str)
 
-table_rows = "\n".join(table_rows_list)
+banner = (
+    "<div style='background:#0f172a;color:#ffffff;padding:18px 24px;font-family:sans-serif;'>"
+    "<h2 style='margin:0 0 6px 0;'>ArcGIS Field Mobilisation & Automated Command Dashboard (Nyalenda Wards)</h2>"
+    "<div style='font-size:13px;color:#cbd5e1;'>"
+    f"<b>Verified Supporters:</b> {total_rec:,} &nbsp;|&nbsp; "
+    f"<b>Distance Walked:</b> {total_km} km &nbsp;|&nbsp; "
+    f"<b>Daily Payroll Liability:</b> KES {total_kes:,} (Cap: KES 150,000) &nbsp;|&nbsp; "
+    f"<b>Cost / Supporter:</b> KES {cost_per}"
+    "</div></div>"
+)
 
-html_template = Template("""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ArcGIS Field Mobilisation & Automated Command Dashboard</title>
-<style>
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
-  .topbar { background: #0f172a; color: #fff; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-  .topbar h1 { margin: 0; font-size: 20px; }
-  .topbar span { font-size: 13px; color: #94a3b8; }
-  .container { max-width: 1280px; margin: 20px auto; padding: 0 18px; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
-  .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-  .kpi-title { font-size: 12px; text-transform: uppercase; color: #64748b; font-weight: 600; }
-  .kpi-val { font-size: 28px; font-weight: 800; margin: 6px 0; color: #0f172a; }
-  .kpi-sub { font-size: 12px; color: #16a34a; font-weight: 600; }
+table_block = (
+    "<div style='max-width:1280px;margin:20px auto;padding:16px;background:#ffffff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);font-family:sans-serif;'>"
+    "<h3 style='margin-top:0;color:#0f172a;'>Live Mobiliser Weighted Score, Anti-Fraud Status & KES 3k-7k Payout Matrix</h3>"
+    "<table style='width:100%;border-collapse:collapse;font-size:13px;text-align:left;'>"
+    "<thead><tr style='background:#f8fafc;border-bottom:2px solid #cbd5e1;'>"
+    "<th style='padding:10px;'>Mobiliser</th><th style='padding:10px;'>Polling Station & Estate</th>"
+    "<th style='padding:10px;'>Walked</th><th style='padding:10px;'>Rep / AI</th>"
+    "<th style='padding:10px;'>Audit Status</th><th style='padding:10px;'>Score</th>"
+    "<th style='padding:10px;'>Earned Pay</th><th style='padding:10px;'>2:00 PM Coaching Gap</th>"
+    "</tr></thead><tbody>" + "".join(rows_html) + "</tbody></table>"
+    "<div style='margin-top:18px;text-align:center;'>"
