@@ -50,25 +50,14 @@ rows = []
 for s in submissions:
     variance = abs(s["reported"] - s["ai"]) / max(s["reported"], 1)
     if s["dup"] == "DUPLICATE" or s["zone"] == "OUTSIDE_ZONE":
-        harmonized = s["ai"]
-        status = "DUPLICATE HOLD"
-        badge_bg = "#dc2626"
+        harmonized, status, badge_bg = s["ai"], "DUPLICATE HOLD", "#dc2626"
     elif variance > 0.15:
-        harmonized = s["ai"]
-        status = "VARIANCE (AI USED)"
-        badge_bg = "#ea580c"
+        harmonized, status, badge_bg = s["ai"], "VARIANCE (AI USED)", "#ea580c"
     else:
-        harmonized = round((s["reported"] + s["ai"]) / 2)
-        status = "VERIFIED MATCH"
-        badge_bg = "#16a34a"
+        harmonized, status, badge_bg = round((s["reported"] + s["ai"]) / 2), "VERIFIED MATCH", "#16a34a"
 
     eff = round(harmonized / s["km"], 1) if s["km"] > 0 else 0.0
-    score = round(
-        min((harmonized / 100.0) * 50.0, 50.0) +
-        min((s["km"] / 6.0) * 25.0, 25.0) +
-        min((eff / 15.0) * 25.0, 25.0),
-        1
-    )
+    score = round(min((harmonized / 100.0) * 50.0, 50.0) + min((s["km"] / 6.0) * 25.0, 25.0) + min((eff / 15.0) * 25.0, 25.0), 1)
 
     if status == "DUPLICATE HOLD":
         score, payout, note = 0.0, 0, "Action Required: Retake live crowd selfie."
@@ -130,40 +119,16 @@ for st_info in stations:
     else:
         color, label = "#16a34a", f"Target Met ({pct:.0f}% of Target)"
 
-    folium.Circle(
-        location=[st_info["lat"], st_info["lon"]],
-        radius=520,
-        color=color,
-        fill=True,
-        fill_opacity=0.32,
-        popup=folium.Popup(
-            f"{LT}b>{st_info['ps']}{LT}/b>{LT}br>Ward: {st_info['ward']}{LT}br>Estates: {st_info['estates']}{LT}br>"
-            f"Verified Reached: {reached} / {st_info['target']}{LT}br>{LT}b>Status: {label}{LT}/b>",
-            max_width=260
-        )
-    ).add_to(fg_catchments)
+    popup_txt = f"{LT}b>{st_info['ps']}{LT}/b>{LT}br>Ward: {st_info['ward']}{LT}br>Estates: {st_info['estates']}{LT}br>Reached: {reached}/{st_info['target']} ({label})"
+    folium.Circle(location=[st_info["lat"], st_info["lon"]], radius=520, color=color, fill=True, fill_opacity=0.32, popup=popup_txt).add_to(fg_catchments)
 fg_catchments.add_to(m)
 
 fg_tracks = folium.FeatureGroup(name="Mobiliser GPS Geocrumb Walk Tracks")
 for _, r in df.iterrows():
-    folium.PolyLine(
-        locations=r["track"],
-        color="#2563eb",
-        weight=4,
-        opacity=0.85,
-        tooltip=f"{r['name']} ({r['id']}) - {r['km']} km walked"
-    ).add_to(fg_tracks)
-    folium.Marker(
-        location=[r["lat"], r["lon"]],
-        icon=folium.Icon(color="green" if r["payout"] >= 5000 else "orange" if r["payout"] == 3000 else "red", icon="user", prefix="fa"),
-        popup=folium.Popup(
-            f"{LT}b>{r['name']} ({r['id']}){LT}/b>{LT}br>Station: {r['ps']} ({r['estate']}){LT}br>"
-            f"Walked: {r['km']} km | Efficiency: {r['eff']}/km{LT}br>"
-            f"Reported: {r['reported']} | AI Count: {r['ai']}{LT}br>"
-            f"{LT}b>Score: {r['score']} pts - KES {r['payout']:,}{LT}/b>",
-            max_width=260
-        )
-    ).add_to(fg_tracks)
+    folium.PolyLine(locations=r["track"], color="#2563eb", weight=4, opacity=0.85, tooltip=f"{r['name']} - {r['km']} km").add_to(fg_tracks)
+    pin_color = "green" if r["payout"] >= 5000 else "orange" if r["payout"] == 3000 else "red"
+    pin_txt = f"{LT}b>{r['name']} ({r['id']}){LT}/b>{LT}br>{r['ps']} ({r['estate']}){LT}br>Score: {r['score']} pts - KES {r['payout']:,}"
+    folium.Marker(location=[r["lat"], r["lon"]], icon=folium.Icon(color=pin_color, icon="user", prefix="fa"), popup=pin_txt).add_to(fg_tracks)
 fg_tracks.add_to(m)
 
 folium.LayerControl(collapsed=False).add_to(m)
@@ -173,36 +138,21 @@ total_km = round(df["km"].sum(), 2)
 total_kes = int(df["payout"].sum())
 cost_per = round(total_kes / max(total_rec, 1), 2)
 
-rows_html = []
+banner = f"{LT}div style='background:#0f172a;color:#fff;padding:16px 22px;font-family:sans-serif;'>"
+banner += f"{LT}h2 style='margin:0 0 6px 0;'>ArcGIS Field Mobilisation & Automated Command Dashboard (Nyalenda Wards){LT}/h2>"
+banner += f"{LT}div style='font-size:13px;color:#cbd5e1;'>Verified Supporters: {total_rec:,} | Distance: {total_km} km | Daily Payroll: KES {total_kes:,} | Cost/Supporter: KES {cost_per}{LT}/div>{LT}/div>"
+
+table_block = f"{LT}div style='max-width:1280px;margin:20px auto;padding:16px;background:#fff;border-radius:8px;font-family:sans-serif;'>"
+table_block += f"{LT}h3 style='margin-top:0;'>Live Mobiliser Weighted Score, Anti-Fraud Status & KES 3k-7k Payout Matrix{LT}/h3>"
+table_block += f"{LT}table style='width:100%;border-collapse:collapse;font-size:13px;text-align:left;'>"
+table_block += f"{LT}tr style='background:#f8fafc;border-bottom:2px solid #cbd5e1;'><th style='padding:8px;'>Mobiliser</th><th>Station</th><th>Walked</th><th>Rep/AI</th><th>Status</th><th>Score</th><th>Pay</th><th>Coaching Gap</th>{LT}/tr>"
+
 for _, r in df.iterrows():
-    rows_html.append(
-        f"{LT}tr style='border-bottom:1px solid #e2e8f0;'>"
-        f"{LT}td style='padding:10px;'>{LT}b>{r['id']}{LT}/b> - {r['name']}{LT}/td>"
-        f"{LT}td style='padding:10px;'>{r['ps']}{LT}br>{LT}small style='color:#64748b;'>{r['estate']}{LT}/small>{LT}/td>"
-        f"{LT}td style='padding:10px;'>{r['km']} km{LT}/td>"
-        f"{LT}td style='padding:10px;'>{r['reported']} / {r['ai']}{LT}/td>"
-        f"{LT}td style='padding:10px;'>{LT}span style='background:{r['badge_bg']};color:#fff;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:700;'>{r['status']}{LT}/span>{LT}/td>"
-        f"{LT}td style='padding:10px;'>{LT}b>{r['score']} pts{LT}/b>{LT}/td>"
-        f"{LT}td style='padding:10px;'>{LT}b>KES {r['payout']:,}{LT}/b>{LT}/td>"
-        f"{LT}td style='padding:10px;font-size:12px;color:#334155;'>{r['note']}{LT}/td>"
-        f"{LT}/tr>"
-    )
+    table_block += f"{LT}tr style='border-bottom:1px solid #e2e8f0;'><td style='padding:8px;'>{r['id']} - {r['name']}</td><td>{r['ps']} ({r['estate']})</td><td>{r['km']} km</td><td>{r['reported']}/{r['ai']}</td><td>{r['status']}</td><td>{r['score']} pts</td><td>KES {r['payout']:,}</td><td>{r['note']}</td>{LT}/tr>"
 
-banner = (
-    f"{LT}div style='background:#0f172a;color:#ffffff;padding:18px 24px;font-family:sans-serif;'>"
-    f"{LT}h2 style='margin:0 0 6px 0;'>ArcGIS Field Mobilisation & Automated Command Dashboard (Nyalenda Wards){LT}/h2>"
-    f"{LT}div style='font-size:13px;color:#cbd5e1;'>"
-    f"{LT}b>Verified Supporters:{LT}/b> {total_rec:,} &nbsp;|&nbsp; "
-    f"{LT}b>Distance Walked:{LT}/b> {total_km} km &nbsp;|&nbsp; "
-    f"{LT}b>Daily Payroll Liability:{LT}/b> KES {total_kes:,} (Cap: KES 150,000) &nbsp;|&nbsp; "
-    f"{LT}b>Cost / Supporter:{LT}/b> KES {cost_per}"
-    f"{LT}/div>{LT}/div>"
-)
+table_block += f"{LT}/table>{LT}div style='margin-top:16px;text-align:center;'>{LT}img src='outputs/campaign_dashboard_summary.png' style='max-width:100%;'>{LT}/div>{LT}/div>"
 
-table_block = (
-    f"{LT}div style='max-width:1280px;margin:20px auto;padding:16px;background:#ffffff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.1);font-family:sans-serif;'>"
-    f"{LT}h3 style='margin-top:0;color:#0f172a;'>Live Mobiliser Weighted Score, Anti-Fraud Status & KES 3k-7k Payout Matrix{LT}/h3>"
-    f"{LT}table style='width:100%;border-collapse:collapse;font-size:13px;text-align:left;'>"
-    f"{LT}thead>{LT}tr style='background:#f8fafc;border-bottom:2px solid #cbd5e1;'>"
-    f"{LT}th style='padding:10px;'>Mobiliser{LT}/th>{LT}th style='padding:10px;'>Polling Station & Estate{LT}/th>"
-    f"{LT}th style='padding:10px;'>Walked{LT}/th>{LT}th style='padding:10px;'>Rep / AI{LT}/th>"
+m.get_root().html.add_child(folium.Element(banner))
+m.get_root().html.add_child(folium.Element(table_block))
+m.save("index.html")
+print("Dashboard built successfully.")
